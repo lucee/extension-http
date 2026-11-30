@@ -202,8 +202,8 @@ jobs:
           path: lucee
           ref: ${{ matrix.lucee.branch }}
 
-      # Lucee 9 alphas are not on update.lucee.org / the CDN, so fetch the light jar from Maven Central,
-      # falling back to the Maven repository in the variable LUCEE_MAVEN_URL (the Lucee builds that are not released to Central)
+      # Fetch the light jar from Maven Central, falling back to maven.lucee-services.com
+      # or the Maven repository in the variable LUCEE_MAVEN_URL (builds not published to Central)
       # (the version comes from the LUCEE_TEST_VERSIONS_9 matrix entry)
       - name: Download Lucee light jar from Maven Central or the Lucee Maven repository
         id: lucee-jar
