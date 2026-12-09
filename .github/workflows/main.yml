@@ -314,9 +314,13 @@ jobs:
             echo "::error::no version from the setup job"; exit 1
           fi
           # Only a final release (no qualifier) is deployed to Maven Central.
-          # SNAPSHOT, ALPHA, BETA and RC are signed with mvn install and published to
+          # -SNAPSHOT is deployed to the Central snapshot repository (and maven.lucee-services.com by the s3 job).
+          # ALPHA, BETA and RC are signed with mvn install and published to
           # maven.lucee-services.com by the s3 job. Never Central.
-          if [[ "$VERSION" == *-SNAPSHOT ]] || [[ "$VERSION" =~ -(RC|BETA|ALPHA)$ ]]; then
+          if [[ "$VERSION" == *-SNAPSHOT ]]; then
+            echo "------- Maven Deploy snapshot $VERSION to the Central snapshot repository -------"
+            mvn -B -e -f pom.xml clean deploy -Dgoal=deploy -DperformRelease=true -Drevision="$VERSION" --settings maven-settings.xml
+          elif [[ "$VERSION" =~ -(RC|BETA|ALPHA)$ ]]; then
             echo "------- Maven Install (signed) $VERSION, Lucee Maven repository (maven.lucee-services.com), never Central -------"
             mvn -B -e -f pom.xml clean install -Dgoal=install -DperformRelease=true -Drevision="$VERSION" --settings maven-settings.xml
           else
